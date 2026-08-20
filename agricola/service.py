@@ -232,7 +232,11 @@ def handle_comment(
             targets = manifest.pr_targets() if command.all_targets else command.targets
             entry = ledger.read(change.repo, change.number)
             assert entry is not None
-            recorded_targets = {decision.target for decision in entry.decisions}
+            recorded_targets = {
+                decision.target
+                for decision in entry.decisions
+                if decision.decision is DecisionKind.PROPAGATE
+            }
             recorded_prs = {
                 decision.target: decision.pr
                 for decision in entry.decisions
@@ -614,7 +618,11 @@ def _requests_for_targets(
     plan: str,
     decisions: Sequence[Decision],
 ) -> tuple[PropagationRequest, ...]:
-    decided = {decision.target for decision in decisions}
+    decided = {
+        decision.target
+        for decision in decisions
+        if decision.decision is DecisionKind.PROPAGATE
+    }
     issue_number = int(str(issue["number"]))
     issue_url = str(issue.get("html_url") or issue.get("url") or "")
     requests: list[PropagationRequest] = []
